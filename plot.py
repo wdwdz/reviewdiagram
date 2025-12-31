@@ -4,22 +4,22 @@ import os
 import textwrap
 
 # ==========================================
-# 1. 配置与定义
+# 1. Configuration and Definitions
 # ==========================================
 knowledge_order = ['Factual', 'Conceptual', 'Procedural', 'Metacognitive']
 process_order = ['remembering', 'understanding', 'applying', 'analyzing', 'evaluating', 'creating']
 icap_order = ['P', 'A', 'C', 'I'] 
 
 # ==========================================
-# 2. 读取数据
+# 2. Read Data
 # ==========================================
 file_name = 'Copy of Code Papers.csv'
 
 if not os.path.exists(file_name):
-    print(f"错误: 找不到文件 '{file_name}'")
+    print(f"Error: File '{file_name}' not found")
     df = pd.DataFrame()
 else:
-    print(f"正在读取: {file_name}")
+    print(f"Reading: {file_name}")
     try:
         df = pd.read_csv(file_name)
     except UnicodeDecodeError:
@@ -29,7 +29,7 @@ if not df.empty:
     df.columns = df.columns.str.strip()
 
 # ==========================================
-# 3. 核心修复：自动换行函数
+# 3. Auto-wrapping Function
 # ==========================================
 def format_long_text(text, width=50):
     text = str(text)
@@ -37,7 +37,7 @@ def format_long_text(text, width=50):
     return wrapped.replace('\n', '<br>')
 
 # ==========================================
-# 4. 数据处理
+# 4. Data Processing
 # ==========================================
 def parse_rbt_column(col_name):
     if not col_name.startswith('RBT'): return None, None
@@ -76,16 +76,16 @@ if not df.empty:
 df_plot = pd.DataFrame(plot_data)
 
 if df_plot.empty:
-    print("没有提取到数据。")
+    print("No data extracted.")
 else:
-    # 聚合数据
+    # Aggregate data
     df_agg = df_plot.groupby(['ICAP', 'Knowledge', 'Process']).agg({
         'Paper': lambda x: '<br>──────────────<br>'.join(x),
         'Count': 'sum'
     }).reset_index()
 
     # ==========================================
-    # 5. 可视化绘制 (关键修复)
+    # 5. Visualization Drawing
     # ==========================================
     fig = px.scatter_3d(
         df_agg,
@@ -97,13 +97,11 @@ else:
         opacity=0.9,
         color_discrete_map={'I': '#EF553B', 'C': '#00CC96', 'A': '#AB63FA', 'P': '#636EFA'},
         
-        # 【关键修改点 1】: 在这里直接把 Paper 列传给 custom_data
-        # 这样 Plotly 会自动处理分组对齐的问题
+        # [Key Fix 1]: Pass Paper column directly to custom_data
+        # This allows Plotly to handle alignment automatically
         custom_data=['Paper'] 
     )
 
-    # 【关键修改点 2】: update_traces 中只保留样式和模板
-    # 删除了 customdata=df_agg[['Paper']] 这一行，因为它会导致错位
     fig.update_traces(
         marker=dict(line=dict(width=1, color='white')),
         hovertemplate=(
@@ -136,6 +134,6 @@ else:
     output_file = "RBT_ICAP_Fixed_Data.html"
     fig.write_html(output_file, include_plotlyjs='cdn')
     
-    print(f"成功！已生成修复版图表: {output_file}")
+    print(f"Success! Generated chart: {output_file}")
     
     fig.show()
